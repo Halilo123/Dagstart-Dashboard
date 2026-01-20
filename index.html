@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dagstart Dashboard</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#0f1a2e;
+      --panel2:#0d172a;
+      --border:rgba(255,255,255,.08);
+      --text:#e8eefc;
+      --muted:rgba(232,238,252,.72);
+      --good:#22c55e;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --chip:rgba(255,255,255,.08);
+      --shadow: 0 10px 28px rgba(0,0,0,.30);
+      --radius:18px;
+      --radius2:14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: var(--sans);
+      background: radial-gradient(1200px 700px at 20% 5%, rgba(59,130,246,.20), transparent 55%),
+                  radial-gradient(900px 600px at 80% 10%, rgba(34,197,94,.14), transparent 55%),
+                  radial-gradient(1000px 700px at 40% 100%, rgba(245,158,11,.12), transparent 55%),
+                  var(--bg);
+      color: var(--text);
+    }
+    .wrap{max-width: 1400px; margin:0 auto; padding:16px;}
+    @media(min-width:900px){ .wrap{padding:26px;} }
+
+    .topbar{
+      display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+    .brand{
+      display:flex; align-items:flex-start; gap:12px;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background: linear-gradient(135deg, rgba(59,130,246,.95), rgba(34,197,94,.75));
+      box-shadow: var(--shadow);
+      border:1px solid var(--border);
+    }
+    h1{margin:0; font-size: 22px; letter-spacing:-.02em;}
+    .sub{margin:2px 0 0 0; color:var(--muted); font-size: 13px;}
+    .chips{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px; border-radius: 999px; background: var(--chip);
+      border: 1px solid var(--border);
+      font-size: 13px; color: var(--text);
+    }
+    .dot{width:9px; height:9px; border-radius:99px; background: rgba(255,255,255,.35);}
+    .dot.good{background: var(--good);}
+    .dot.warn{background: var(--warn);}
+    .dot.bad{background: var(--bad);}
+    .btnrow{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+    button{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding:10px 12px;
+      border-radius: 14px;
+      font-weight: 650;
+      cursor:pointer;
+    }
+    button:hover{background: rgba(255,255,255,.10);}
+    button.primary{
+      background: rgba(59,130,246,.18);
+      border-color: rgba(59,130,246,.35);
+    }
+    button.danger{
+      background: rgba(239,68,68,.14);
+      border-color: rgba(239,68,68,.35);
+    }
+    .grid{
+      display:grid;
+      gap:14px;
+      grid-template-columns: 1fr;
+    }
+    @media(min-width:1050px){
+      .grid{ grid-template-columns: 1.15fr .85fr; }
+    }
+
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .panel-h{
+      padding:14px 16px;
+      display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,.12);
+    }
+    .panel h2{margin:0; font-size: 16px;}
+    .panel .hint{color: var(--muted); font-size: 12px; margin-top:3px;}
+    .panel-b{padding:14px 16px;}
+
+    .kpi{
+      display:grid;
+      gap:10px;
+      grid-template-columns: 1fr;
+    }
+    @media(min-width:700px){
+      .kpi{grid-template-columns: repeat(3, 1fr);}
+    }
+    .tile{
+      background: rgba(0,0,0,.15);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding:12px 12px;
+      min-height:86px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+    .tile .label{color: var(--muted); font-size: 12px;}
+    .tile .value{font-size: 22px; font-weight: 800; letter-spacing:-.02em; margin-top:6px;}
+    .tile .small{color: var(--muted); font-size: 12px; margin-top:6px;}
+    .tile.good{border-color: rgba(34,197,94,.35);}
+    .tile.warn{border-color: rgba(245,158,11,.35);}
+    .tile.bad{border-color: rgba(239,68,68,.35);}
+
+    .twoCol{
+      display:grid;
+      gap:14px;
+      grid-template-columns: 1fr;
+    }
+    @media(min-width:900px){
+      .twoCol{grid-template-columns: 1fr 1fr;}
+    }
+
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .item{
+      background: rgba(0,0,0,.15);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 10px 12px;
+      display:flex;
+      gap:12px;
+      justify-content:space-between;
+      align-items:flex-start;
+    }
+    .item .left{min-width:0;}
+    .item .title{font-weight:700; margin:0; font-size: 14px;}
+    .item .meta{margin:4px 0 0 0; color: var(--muted); font-size: 12px;}
+    .badge{
+      font-family: var(--mono);
+      font-size: 12px;
+      padding:6px 8px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      white-space:nowrap;
+    }
+    .badge.good{border-color: rgba(34,197,94,.35);}
+    .badge.warn{border-color: rgba(245,158,11,.35);}
+    .badge.bad{border-color: rgba(239,68,68,.35);}
+
+    .editor{
+      display:none;
+      margin-top:12px;
+      padding-top:12px;
+      border-top:1px solid var(--border);
+    }
+    .editor.on{display:block;}
+    textarea, input[type="text"], input[type="number"], select{
+      width:100%;
+      border-radius: 14px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      padding:10px 12px;
+      font-size: 14px;
+      outline:none;
+    }
+    textarea{min-height:86px; resize:vertical;}
+    label{display:block; color: var(--muted); font-size: 12px; margin-bottom:6px;}
+    .formgrid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+    }
+    @media(min-width:700px){ .formgrid{ grid-template-columns: 1fr 1fr; } }
+
+    .footer{
+      margin-top:14px;
+      color: var(--muted);
+      font-size: 12px;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .linklike{opacity:.9; text-decoration:underline; cursor:pointer;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1 id="title">Dagstart Dashboard</h1>
+          <p class="sub" id="subtitle">Team dagstart • live overzicht</p>
+        </div>
+      </div>
+
+      <div class="chips">
+        <div class="chip"><span class="dot" id="dotLive"></span><span id="clock">--:--</span></div>
+        <div class="chip"><span class="dot good"></span><span id="today">--</span></div>
+        <div class="chip"><span class="dot warn"></span><span id="weekInfo">ISO week --</span></div>
+        <div class="chip"><span class="dot" id="dotEdit"></span><span id="modeLabel">View</span></div>
+      </div>
+
+      <div class="btnrow">
+        <button class="primary" id="toggleEdit">Bewerken</button>
+        <button id="saveBtn">Opslaan</button>
+        <button class="danger" id="resetBtn">Reset</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT: main -->
+      <div class="panel">
+        <div class="panel-h">
+          <div>
+            <h2>Vandaag</h2>
+            <div class="hint">Snel overzicht voor de dagstart</div>
+          </div>
+          <div class="chips">
+            <span class="badge" id="shiftBadge">Shift: Dag</span>
+            <span class="badge" id="focusBadge">Focus: Stabiliteit</span>
+          </div>
+        </div>
+
+        <div class="panel-b">
+          <div class="kpi" id="kpiRow"></div>
+
+          <div class="twoCol" style="margin-top:14px;">
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                <h3 style="margin:0;">Top prioriteiten</h3>
+                <span class="hint" style="color:var(--muted); font-size:12px;">Max 5</span>
+              </div>
+              <div class="list" id="prioList" style="margin-top:10px;"></div>
+            </div>
+
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                <h3 style="margin:0;">Blokkades / escalaties</h3>
+                <span class="hint" style="color:var(--muted); font-size:12px;">Wat houdt ons tegen?</span>
+              </div>
+              <div class="list" id="blockList" style="margin-top:10px;"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+              <h3 style="margin:0;">Actiepunten</h3>
+              <span class="hint" style="color:var(--muted); font-size:12px;">Eigenaar + deadline</span>
+            </div>
+            <div class="list" id="actionList" style="margin-top:10px;"></div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+              <h3 style="margin:0;">Mededelingen</h3>
+              <span class="hint" style="color:var(--muted); font-size:12px;">Korte updates</span>
+            </div>
+            <div class="list" id="newsList" style="margin-top:10px;"></div>
+          </div>
+
+          <!-- Editor -->
+          <div class="editor" id="editorMain">
+            <div class="formgrid">
+              <div>
+                <label>Dashboard titel</label>
+                <input id="inTitle" type="text" />
+              </div>
+              <div>
+                <label>Subtitel</label>
+                <input id="inSubtitle" type="text" />
+              </div>
+              <div>
+                <label>Shift label</label>
+                <input id="inShift" type="text" placeholder="Dag / Avond / Nacht" />
+              </div>
+              <div>
+                <label>Focus label</label>
+                <input id="inFocus" type="text" placeholder="Stabiliteit / Kwaliteit / Veiligheid" />
+              </div>
+              <div style="grid-column:1 / -1;">
+                <label>Prioriteiten (1 per regel) — formaat: Titel | Owner (optioneel)</label>
+                <textarea id="inPrios"></textarea>
+              </div>
+              <div style="grid-column:1 / -1;">
+                <label>Blokkades (1 per regel) — formaat: Titel | Owner | Status (good/warn/bad)</label>
+                <textarea id="inBlocks"></textarea>
+              </div>
+              <div style="grid-column:1 / -1;">
+                <label>Actiepunten (1 per regel) — formaat: Titel | Owner | Deadline (YYYY-MM-DD)</label>
+                <textarea id="inActions"></textarea>
+              </div>
+              <div style="grid-column:1 / -1;">
+                <label>Mededelingen (1 per regel)</label>
+                <textarea id="inNews"></textarea>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- RIGHT: side -->
+      <div class="panel">
+        <div class="panel-h">
+          <div>
+            <h2>Dienst & support</h2>
+            <div class="hint">Roulatie even/oneven weekend + snelle notities</div>
+          </div>
+          <div class="chips">
+            <span class="badge" id="rotaBadge">Roulatie actief</span>
+          </div>
+        </div>
+
+        <div class="panel-b">
+          <div class="tile" id="rotaTile">
+            <div class="label" id="rotaLabel">Dit weekend</div>
+            <div class="value" id="rotaValue">—</div>
+            <div class="small" id="rotaSmall">—</div>
+          </div>
+
+          <div class="tile" style="margin-top:10px;">
+            <div class="label">Aanwezig vandaag</div>
+            <div class="value" id="presentValue">—</div>
+            <div class="small" id="presentSmall">Tip: zet in bewerkmodus</div>
+          </div>
+
+          <div class="tile" style="margin-top:10px;">
+            <div class="label">KPI’s (custom)</div>
+            <div class="small">Je kunt hieronder 3 KPI tegels instellen (naam + waarde + status).</div>
+          </div>
+
+          <div class="editor" id="editorSide">
+            <div class="formgrid">
+              <div>
+                <label>Aanwezig (namen, komma-gescheiden)</label>
+                <input id="inPresent" type="text" placeholder="bijv. Younes, Tim, Lion" />
+              </div>
+              <div>
+                <label>Niet aanwezig (namen, komma-gescheiden)</label>
+                <input id="inAbsent" type="text" placeholder="bijv. Andre (ziek)" />
+              </div>
+
+              <div>
+                <label>KPI 1 label</label>
+                <input id="k1l" type="text" placeholder="Open tickets" />
+              </div>
+              <div>
+                <label>KPI 1 waarde</label>
+                <input id="k1v" type="text" placeholder="12" />
+              </div>
+              <div>
+                <label>KPI 1 status</label>
+                <select id="k1s">
+                  <option value="good">good</option>
+                  <option value="warn">warn</option>
+                  <option value="bad">bad</option>
+                  <option value="">none</option>
+                </select>
+              </div>
+
+              <div>
+                <label>KPI 2 label</label>
+                <input id="k2l" type="text" placeholder="Incidenten" />
+              </div>
+              <div>
+                <label>KPI 2 waarde</label>
+                <input id="k2v" type="text" placeholder="0" />
+              </div>
+              <div>
+                <label>KPI 2 status</label>
+                <select id="k2s">
+                  <option value="good">good</option>
+                  <option value="warn">warn</option>
+                  <option value="bad">bad</option>
+                  <option value="">none</option>
+                </select>
+              </div>
+
+              <div>
+                <label>KPI 3 label</label>
+                <input id="k3l" type="text" placeholder="Doorlooptijd" />
+              </div>
+              <div>
+                <label>KPI 3 waarde</label>
+                <input id="k3v" type="text" placeholder="2d" />
+              </div>
+              <div>
+                <label>KPI 3 status</label>
+                <select id="k3s">
+                  <option value="good">good</option>
+                  <option value="warn">warn</option>
+                  <option value="bad">bad</option>
+                  <option value="">none</option>
+                </select>
+              </div>
+
+              <div style="grid-column:1 / -1;">
+                <label>Notities (vrij tekstveld)</label>
+                <textarea id="inNotes" placeholder="Wat moeten we vandaag niet vergeten?"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:12px; background: rgba(0,0,0,.12); box-shadow:none;">
+            <div class="panel-h" style="background:transparent;">
+              <div>
+                <h2 style="font-size:15px;">Notities</h2>
+                <div class="hint">Handig voor dagstart afspraken</div>
+              </div>
+            </div>
+            <div class="panel-b">
+              <div id="notesView" class="muted" style="white-space:pre-wrap; font-size:13px; line-height:1.35;">—</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>Opslaan gebeurt lokaal in de browser (localStorage). Handig op één vaste dagstart-PC/TV.</div>
+      <div class="linklike" id="exportBtn">Export JSON</div>
+    </div>
+  </div>
+
+<script>
+  // -------------------------
+  // Config (jouw roulatie)
+  // -------------------------
+  const SUPPORT = {
+    even: { primary: "Jerico", supporters: ["Younes", "Tim"], note: "Andre is langdurig ziek" },
+    odd:  { primary: "Grada",  supporters: ["Lion", "Mille"], note: "" }
+  };
+
+  const LS_KEY = "dagstart_dashboard_v1";
+
+  // -------------------------
+  // ISO week helpers (NL agenda-achtig)
+  // -------------------------
+  function isoWeekYearAndNumber(date){
+    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const dayNum = d.getUTCDay() || 7; // Mon=1..Sun=7
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const isoYear = d.getUTCFullYear();
+    const yearStart = new Date(Date.UTC(isoYear,0,1));
+    const yearStartDay = yearStart.getUTCDay() || 7;
+    const week1Start = new Date(yearStart);
+    week1Start.setUTCDate(yearStart.getUTCDate() + (yearStartDay <= 4 ? 1 - yearStartDay : 8 - yearStartDay));
+    const diffMs = d.getTime() - week1Start.getTime();
+    const weekNo = 1 + Math.round(diffMs / (7*24*60*60*1000));
+    return { isoYear, weekNo };
+  }
+  function isEven(n){ return n % 2 === 0; }
+
+  function startOfWeekendForIsoWeek(isoYear, weekNo){
+    const jan4 = new Date(isoYear,0,4);
+    const jan4Day = jan4.getDay() || 7;
+    const mondayWeek1 = new Date(jan4);
+    mondayWeek1.setDate(jan4.getDate() - (jan4Day - 1));
+    const monday = new Date(mondayWeek1);
+    monday.setDate(mondayWeek1.getDate() + (weekNo - 1) * 7);
+    const saturday = new Date(monday);
+    saturday.setDate(monday.getDate() + 5);
+    return saturday;
+  }
+
+  // Roulatie-index per parity op basis van anker-week (even en odd apart).
+  function parityIndexFromAnchor(anchorYear, anchorWeek, currentYear, currentWeek, parity){
+    const a = startOfWeekendForIsoWeek(anchorYear, anchorWeek);
+    const c = startOfWeekendForIsoWeek(currentYear, currentWeek);
+    const diffWeeks = Math.round((c.getTime()-a.getTime())/(7*24*60*60*1000));
+    const steps = diffWeeks < 0 ? 0 : diffWeeks;
+    let count = 0;
+    const max = Math.min(steps, 520);
+    for(let i=0;i<=max;i++){
+      const dt = new Date(a);
+      dt.setDate(a.getDate() + i*7);
+      const wn = isoWeekYearAndNumber(dt).weekNo;
+      const matches = (parity==="even" && isEven(wn)) || (parity==="odd" && !isEven(wn));
+      if(matches) count++;
+    }
+    return Math.max(0, count-1);
+  }
+
+  // -------------------------
+  // Default data (kan je later aanpassen)
+  // -------------------------
+  const DEFAULT = {
+    title: "Dagstart Dashboard",
+    subtitle: "Team dagstart • live overzicht",
+    shift: "Dag",
+    focus: "Stabiliteit",
+    present: "Younes, Tim, Lion, Mille, Jerico, Grada",
+    absent: "Andre (ziek)",
+    kpis: [
+      { label:"Open tickets", value:"—", status:"" },
+      { label:"Incidenten", value:"—", status:"" },
+      { label:"Doorlooptijd", value:"—", status:"" }
+    ],
+    prios: [
+      "Prioriteit 1 | Owner",
+      "Prioriteit 2 | Owner",
+      "Prioriteit 3 | Owner",
+    ],
+    blocks: [
+      "Geen blokkades | - | good"
+    ],
+    actions: [
+      "Actie: ... | Owner | 2026-01-31"
+    ],
+    news: [
+      "Dagstart om 08:30",
+      "Let op: overdracht netjes vastleggen"
+    ],
+    notes: ""
+  };
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(LS_KEY);
+      if(!raw) return structuredClone(DEFAULT);
+      const s = JSON.parse(raw);
+      return { ...structuredClone(DEFAULT), ...s };
+    }catch{
+      return structuredClone(DEFAULT);
+    }
+  }
+  function saveState(s){
+    localStorage.setItem(LS_KEY, JSON.stringify(s));
+  }
+
+  // -------------------------
+  // Render helpers
+  // -------------------------
+  function el(id){ return document.getElementById(id); }
+  function setText(id, v){ el(id).textContent = v; }
+
+  function parseLines(text){
+    return (text || "")
+      .split("\n")
+      .map(x => x.trim())
+      .filter(Boolean);
+  }
+
+  function mkBadge(status){
+    const b = document.createElement("span");
+    b.className = "badge " + (status || "");
+    b.textContent = status ? status.toUpperCase() : "—";
+    return b;
+  }
+
+  function renderList(containerId, lines, type){
+    const box = el(containerId);
+    box.innerHTML = "";
+    lines.forEach(line => {
+      const parts = line.split("|").map(x=>x.trim());
+      const title = parts[0] || "—";
+      const owner = parts[1] || "";
+      const extra = parts[2] || "";
+
+      const item = document.createElement("div");
+      item.className = "item";
+
+      const left = document.createElement("div");
+      left.className = "left";
+
+      const t = document.createElement("p");
+      t.className = "title";
+      t.textContent = title;
+
+      const m = document.createElement("p");
+      m.className = "meta";
+
+      if(type === "prio"){
+        m.textContent = owner ? `Owner: ${owner}` : "";
+      } else if(type === "block"){
+        m.textContent = owner ? `Owner: ${owner}` : "";
+      } else if(type === "action"){
+        m.textContent = owner ? `Owner: ${owner}` : "";
+      } else {
+        m.textContent = "";
+      }
+
+      left.appendChild(t);
+      if(m.textContent) left.appendChild(m);
+
+      const right = document.createElement("div");
+      if(type === "block"){
+        const st = (extra || "warn").toLowerCase();
+        right.appendChild(mkBadge(st === "good" || st === "warn" || st === "bad" ? st : ""));
+      } else if(type === "action"){
+        right.appendChild(document.createElement("span")).className = "badge";
+        right.firstChild.textContent = extra || "—";
+      } else if(type === "prio"){
+        right.appendChild(document.createElement("span")).className = "badge";
+        right.firstChild.textContent = owner ? owner : "—";
+      } else {
+        right.appendChild(document.createElement("span")).className = "badge";
+        right.firstChild.textContent = "INFO";
+      }
+
+      item.appendChild(left);
+      item.appendChild(right);
+      box.appendChild(item);
+    });
+  }
+
+  function renderKPIs(kpis){
+    const row = el("kpiRow");
+    row.innerHTML = "";
+    kpis.slice(0,3).forEach(k => {
+      const tile = document.createElement("div");
+      tile.className = "tile " + (k.status || "");
+      const a = document.createElement("div");
+      a.className = "label";
+      a.textContent = k.label || "KPI";
+      const b = document.createElement("div");
+      b.className = "value";
+      b.textContent = k.value || "—";
+      const c = document.createElement("div");
+      c.className = "small";
+      c.textContent = k.status ? `Status: ${k.status}` : " ";
+      tile.appendChild(a); tile.appendChild(b); tile.appendChild(c);
+      row.appendChild(tile);
+    });
+  }
+
+  // -------------------------
+  // Weekend support tile (jouw roulatie)
+  // -------------------------
+  function computeWeekendSupport(state){
+    const now = new Date();
+    // Pak de ISO-week van vandaag, maar weekend is vooral relevant op zaterdag/zondag.
+    // Voor dagstart: we tonen "dit weekend" gebaseerd op de huidige week (ISO weekNo).
+    const { isoYear, weekNo } = isoWeekYearAndNumber(now);
+    const parity = isEven(weekNo) ? "even" : "odd";
+    const group = SUPPORT[parity];
+
+    // Anker: we gebruiken standaard "eerste even week = index 0" en "eerste odd week = index 0"
+    // maar jij kunt dit later makkelijk uitbreiden; nu houden we het simpel: wissel elke parity-week.
+    // => We nemen ankerweek: even=2, odd=1 binnen huidige isoYear.
+    const evenAnchorYear = isoYear, evenAnchorWeek = 2;
+    const oddAnchorYear = isoYear, oddAnchorWeek = 1;
+
+    const idx = parity === "even"
+      ? parityIndexFromAnchor(evenAnchorYear, evenAnchorWeek, isoYear, weekNo, "even")
+      : parityIndexFromAnchor(oddAnchorYear, oddAnchorWeek, isoYear, weekNo, "odd");
+
+    const supporter = group.supporters[idx % group.supporters.length];
+
+    const weekendStart = startOfWeekendForIsoWeek(isoYear, weekNo);
+    const weekendEnd = new Date(weekendStart); weekendEnd.setDate(weekendStart.getDate() + 1);
+
+    return {
+      parity, isoYear, weekNo,
+      primary: group.primary,
+      supporter,
+      note: group.note,
+      range: `${weekendStart.toLocaleDateString()} – ${weekendEnd.toLocaleDateString()}`
+    };
+  }
+
+  // -------------------------
+  // Main render
+  // -------------------------
+  let state = loadState();
+  let editMode = false;
+
+  function applyStateToInputs(){
+    el("inTitle").value = state.title;
+    el("inSubtitle").value = state.subtitle;
+    el("inShift").value = state.shift;
+    el("inFocus").value = state.focus;
+
+    el("inPresent").value = state.present;
+    el("inAbsent").value = state.absent;
+
+    el("k1l").value = state.kpis[0]?.label ?? "";
+    el("k1v").value = state.kpis[0]?.value ?? "";
+    el("k1s").value = state.kpis[0]?.status ?? "";
+
+    el("k2l").value = state.kpis[1]?.label ?? "";
+    el("k2v").value = state.kpis[1]?.value ?? "";
+    el("k2s").value = state.kpis[1]?.status ?? "";
+
+    el("k3l").value = state.kpis[2]?.label ?? "";
+    el("k3v").value = state.kpis[2]?.value ?? "";
+    el("k3s").value = state.kpis[2]?.status ?? "";
+
+    el("inPrios").value = (state.prios || []).join("\n");
+    el("inBlocks").value = (state.blocks || []).join("\n");
+    el("inActions").value = (state.actions || []).join("\n");
+    el("inNews").value = (state.news || []).join("\n");
+    el("inNotes").value = state.notes || "";
+  }
+
+  function readInputsToState(){
+    state.title = el("inTitle").value.trim() || DEFAULT.title;
+    state.subtitle = el("inSubtitle").value.trim() || DEFAULT.subtitle;
+    state.shift = el("inShift").value.trim() || DEFAULT.shift;
+    state.focus = el("inFocus").value.trim() || DEFAULT.focus;
+
+    state.present = el("inPresent").value.trim();
+    state.absent = el("inAbsent").value.trim();
+
+    state.kpis = [
+      { label: el("k1l").value.trim(), value: el("k1v").value.trim(), status: el("k1s").value },
+      { label: el("k2l").value.trim(), value: el("k2v").value.trim(), status: el("k2s").value },
+      { label: el("k3l").value.trim(), value: el("k3v").value.trim(), status: el("k3s").value },
+    ];
+
+    state.prios = parseLines(el("inPrios").value).slice(0,5);
+    state.blocks = parseLines(el("inBlocks").value).slice(0,8);
+    state.actions = parseLines(el("inActions").value).slice(0,10);
+    state.news = parseLines(el("inNews").value).slice(0,10);
+    state.notes = el("inNotes").value;
+  }
+
+  function render(){
+    // Header
+    setText("title", state.title);
+    setText("subtitle", state.subtitle);
+    setText("shiftBadge", `Shift: ${state.shift}`);
+    setText("focusBadge", `Focus: ${state.focus}`);
+
+    // KPIs
+    renderKPIs(state.kpis);
+
+    // Lists
+    renderList("prioList", state.prios, "prio");
+    renderList("blockList", state.blocks, "block");
+    renderList("actionList", state.actions, "action");
+    renderList("newsList", state.news, "news");
+
+    // Notes
+    el("notesView").textContent = state.notes ? state.notes : "—";
+
+    // Presence
+    const presentNames = (state.present || "").split(",").map(x=>x.trim()).filter(Boolean);
+    const absentNames  = (state.absent || "").split(",").map(x=>x.trim()).filter(Boolean);
+    setText("presentValue", presentNames.length ? `${presentNames.length} aanwezig` : "—");
+    setText("presentSmall", absentNames.length ? `Niet aanwezig: ${absentNames.join(", ")}` : "Geen afwezigen ingevuld");
+
+    // Weekend support
+    const w = computeWeekendSupport(state);
+    setText("weekInfo", `ISO week ${w.weekNo} • ${w.parity === "even" ? "even" : "oneven"}`);
+    setText("rotaLabel", `Dit weekend (${w.parity === "even" ? "even" : "oneven"})`);
+    setText("rotaValue", `${w.supporter} → ${w.primary}`);
+    setText("rotaSmall", `${w.range}${w.note ? " • " + w.note : ""}`);
+
+    // Editor toggle
+    el("editorMain").classList.toggle("on", editMode);
+    el("editorSide").classList.toggle("on", editMode);
+    setText("modeLabel", editMode ? "Edit" : "View");
+    el("dotEdit").className = "dot " + (editMode ? "warn" : "");
+  }
+
+  // Clock
+  function tick(){
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2,"0");
+    const mm = String(now.getMinutes()).padStart(2,"0");
+    setText("clock", `${hh}:${mm}`);
+    setText("today", now.toLocaleDateString("nl-NL", { weekday:"long", year:"numeric", month:"long", day:"numeric" }));
+    el("dotLive").className = "dot good";
+  }
+
+  // Buttons
+  el("toggleEdit").addEventListener("click", () => {
+    editMode = !editMode;
+    if(editMode) applyStateToInputs();
+    render();
+  });
+
+  el("saveBtn").addEventListener("click", () => {
+    if(editMode){
+      readInputsToState();
+    }
+    saveState(state);
+    render();
+    alert("Opgeslagen op deze browser/pc ✅");
+  });
+
+  el("resetBtn").addEventListener("click", () => {
+    if(confirm("Reset naar demo-inhoud?")){
+      localStorage.removeItem(LS_KEY);
+      state = loadState();
+      editMode = false;
+      render();
+    }
+  });
+
+  el("exportBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "dagstart-dashboard.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Init
+  tick();
+  setInterval(tick, 1000 * 10);
+  render();
+</script>
+</body>
+</html>
